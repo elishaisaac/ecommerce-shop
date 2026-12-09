@@ -50,6 +50,15 @@ function BottomNav() {
           </div>
           <span>Cart</span>
         </NavLink>
+
+        <NavLink to="/track">
+          <Svg>
+            <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
+            <path d="M3 8l9 5 9-5" />
+            <path d="M12 13v8" />
+          </Svg>
+          <span>Track</span>
+        </NavLink>
       </nav>
     </>
   )

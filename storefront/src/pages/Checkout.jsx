@@ -122,7 +122,7 @@ function Checkout() {
 
       navigate("/order-success", {
         replace: true,
-        state: { order: result.data, name: form.name }
+        state: { order: result.data, name: form.name, email: form.email }
       })
     } catch (err) {
       setServerError(

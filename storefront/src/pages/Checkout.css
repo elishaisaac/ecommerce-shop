@@ -173,3 +173,5 @@
   font-size: 18px;
   font-weight: 700;
 }
+.os-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.os-actions .co-btn { display: inline-block; }

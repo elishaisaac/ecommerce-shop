@@ -68,6 +68,7 @@ function Header() {
         <nav className="hd-nav">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/products">Products</NavLink>
+          <NavLink to="/track">Track order</NavLink>
         </nav>
 
         <Link to="/cart" className="hd-cart" aria-label={`Cart, ${totalItems} items`}>
@@ -109,6 +110,7 @@ function Header() {
         <div className="hd-menu">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/products">Products</NavLink>
+          <NavLink to="/track">Track order</NavLink>
           <NavLink to="/cart">Cart {totalItems > 0 && `(${totalItems})`}</NavLink>
         </div>
       )}

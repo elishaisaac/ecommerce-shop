@@ -16,7 +16,7 @@ function OrderSuccess() {
   usePageTitle("Order placed")
   if (!state?.order) return <Navigate to="/" replace />
 
-  const { order, name } = state
+  const { order, name, email } = state
 
   return (
     <div className="os-page">
@@ -44,9 +44,16 @@ function OrderSuccess() {
           </div>
         </div>
 
-        <Link to="/products" className="co-btn" style={{ display: "inline-block" }}>
-          Continue shopping
-        </Link>
+        <p className="text-muted">
+          Keep your order number. You can track your order any time with it and your email.
+        </p>
+
+        <div className="os-actions">
+          <Link to="/track" state={{ orderNumber: order.orderNumber, email }} className="co-btn">
+            Track this order
+          </Link>
+          <Link to="/products" className="co-btn secondary">Continue shopping</Link>
+        </div>
       </div>
     </div>
   )

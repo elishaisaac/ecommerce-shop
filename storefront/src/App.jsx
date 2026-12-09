@@ -10,6 +10,7 @@ import Cart from "./pages/Cart"
 import Checkout from "./pages/Checkout"
 import OrderSuccess from "./pages/OrderSuccess"
 import NotFound from "./pages/NotFound"
+import TrackOrder from "./pages/TrackOrder"
 import "./App.css"
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order-success" element={<OrderSuccess />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/track" element={<TrackOrder />} />
         </Routes>
       </main>
       <Footer />

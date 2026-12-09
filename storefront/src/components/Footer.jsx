@@ -39,6 +39,7 @@ function Footer() {
             <h6>Quick links</h6>
             <Link to="/">Home</Link>
             <Link to="/products">Products</Link>
+            <Link to="/track">Track order</Link>
             <Link to="/cart">Cart</Link>
           </div>
 
