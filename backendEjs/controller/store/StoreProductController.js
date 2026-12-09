@@ -21,7 +21,7 @@ export const storeProducts = async (req, res) => {
                 variants: productVariants,
                 startingPrice: prices.length ? Math.min(...prices) : null
             }
-        })
+        }).filter(product => product.variants.length > 0)
 
         res.status(200).json({
             success: true,
