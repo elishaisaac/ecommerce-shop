@@ -2,6 +2,7 @@ import Order from "../../Models/OrderModel.js"
 import OrderedItem from "../../Models/OrderedItemModel.js"
 import OrderAddress from "../../Models/OrderAddressModel.js"
 import ProductVariant from "../../Models/ProductVariantModel.js"
+import VariantAttributeValue from "../../Models/VariantAttributeValueModel.js"
 
 const MAX_QTY = 10
 
@@ -140,5 +141,80 @@ export const placeOrder = async (req, res) => {
             return fail(res, "Your cart contains an invalid item. Please review your cart.")
         }
         res.status(500).json({ success: false, error: true, message: error.message })
+    }
+}
+
+export const trackOrder = async (req, res) => {
+    try {
+        const orderNumber = String(req.body?.orderNumber || "").trim().toUpperCase()
+        const email = String(req.body?.email || "").trim().toLowerCase()
+
+        if (!orderNumber || !email) {
+            return fail(res, "Please enter your order number and the email used at checkout")
+        }
+
+        const order = await Order.findOne({ orderNumber, isDeleted: false })
+
+        if (!order || (order.customerEmail || "").toLowerCase() !== email) {
+            return fail(
+                res,
+                "We couldn't find an order with those details. Please check them and try again.",
+                404
+            )
+        }
+
+        const items = await OrderedItem.find({
+            orderFID: order._id,
+            isDeleted: false
+        }).populate({ path: "productVariantFID", populate: { path: "productFID" } })
+
+        const links = await VariantAttributeValue.find({
+            productVariantFID: {
+                $in: items.map(i => i.productVariantFID?._id).filter(Boolean)
+            },
+            isDeleted: false
+        }).populate("attributeValueFID")
+
+        const address = await OrderAddress.findOne({ orderFID: order._id })
+
+        res.status(200).json({
+            success: true,
+            error: false,
+            data: {
+                orderNumber: order.orderNumber,
+                status: order.orderStatus,
+                placedAt: order.createdAt,
+                deliveryType: order.deliveryType,
+                paymentMethod: order.paymentMethod,
+                city: address?.addressCity || null,
+                subtotal:
+                    order.subtotal ?? items.reduce((sum, i) => sum + (i.itemTotalPrice || 0), 0),
+                deliveryCharge: order.deliveryCharge ?? 0,
+                orderTotal: order.orderTotal,
+                items: items.map(i => {
+                    const variant = i.productVariantFID
+                    const label = links
+                        .filter(l => String(l.productVariantFID) === String(variant?._id))
+                        .map(l => l.attributeValueFID?.attributeValue)
+                        .filter(Boolean)
+                        .join(" · ")
+
+                    return {
+                        name: variant?.productFID?.productName || "Product no longer available",
+                        label,
+                        image: variant?.productFID?.productImage || "",
+                        quantity: i.itemQuantity,
+                        unitPrice: i.itemUnitPrice,
+                        total: i.itemTotalPrice
+                    }
+                })
+            }
+        })
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: true,
+            message: "Something went wrong. Please try again."
+        })
     }
 }
