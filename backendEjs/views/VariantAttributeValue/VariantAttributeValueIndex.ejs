@@ -15,7 +15,7 @@
                                 placeholder="Search Variant Attribute Values" aria-label="Search users"
                                 style="width: 180px" />
                         </div>
-                                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
                             data-bs-target="#modal-add-variantAttributeValue">
                             <i class="bi bi-person-plus-fill me-1" aria-hidden="true"> </i>
                             New Variant Attribute Value
@@ -144,11 +144,12 @@
                                                         <select id="new-user-role" name="attributeValueFID"
                                                             class="form-select">
                                                             <option value="<%= item.attributeValueFID._id%>" selected>
-                                                                <%= item.attributeValueFID.attributeValue %>
+                                                                <%= item.attributeFID.attributeName %>: <%= item.attributeValueFID.attributeValue %>
                                                             </option>
                                                             <% AttributeValues.forEach((attributeValue)=> {%>
                                                                 <option value="<%= attributeValue._id%>">
-                                                                    <%= attributeValue.attributeFID?.attributeName %>: <%= attributeValue.attributeValue %>
+                                                                    <%= attributeValue.attributeFID?.attributeName %>:
+                                                                        <%= attributeValue.attributeValue %>
                                                                 </option>
                                                                 <%})%>
                                                         </select>
@@ -276,30 +277,27 @@
                             </select>
                         </div> -->
                         <div class="mb-3">
-                            <div class="mb-3">
-                                <label for="attributeFID" class="form-label"> Attribute Name </label>
-                                <select id="new-user-role" name="attributeFID" class="form-select">
-                                    <option selected>Select Attribute Name</option>
-                                    <% Attributes.forEach((attribute)=> {%>
-                                        <option value="<%= attribute._id%>">
-                                            <%= attribute.attributeName %>
-                                        </option>
-                                        <%})%>
-                                </select>
-                            </div>
+                            <label for="attributeFID" class="form-label">Attribute Name</label>
+                            <select id="new-vav-attribute" name="attributeFID" class="form-select" required>
+                                <option value="" selected disabled>Select Attribute Name</option>
+                                <% Attributes.forEach((attribute)=> {%>
+                                    <option value="<%= attribute._id%>">
+                                        <%= attribute.attributeName %>
+                                    </option>
+                                    <%})%>
+                            </select>
                         </div>
                         <div class="mb-3">
-                            <div class="mb-3">
-                                <label for="attributeValueFID" class="form-label"> Attribute Value </label>
-                                <select id="new-user-role" name="attributeValueFID" class="form-select">
-                                    <option selected>Select Attribute Value</option>
-                                    <% AttributeValues.forEach((attributeValueFID)=> {%>
-                                        <option value="<%= attributeValueFID._id%>">
-                                            <%= attributeValue.attributeFID?.attributeName %>: <%= attributeValue.attributeValue %>
-                                        </option>
-                                        <%})%>
-                                </select>
-                            </div>
+                            <label for="attributeValueFID" class="form-label">Attribute Value</label>
+                            <select id="new-vav-value" name="attributeValueFID" class="form-select" required>
+                                <option value="" selected disabled>Select Attribute Value</option>
+                                <% AttributeValues.forEach((attributeValue)=> {%>
+                                    <option value="<%= attributeValue._id%>">
+                                        <%= attributeValue.attributeFID?.attributeName %>: <%=
+                                                attributeValue.attributeValue %>
+                                    </option>
+                                    <%})%>
+                            </select>
                         </div>
                     </div>
                     <div class="modal-footer">
