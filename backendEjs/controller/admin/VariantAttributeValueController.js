@@ -27,9 +27,13 @@ export const addVariantAttributeValue = async (req, res) => {
         })
 
         if (exists) {
-            return res.showError(400, 
+            return res.showError(400,
                 "This variant already has a value for that attribute. Edit the existing row instead."
             )
+        }
+        const pickedValue = await AttributeValue.findById(attributeValueFID)
+        if (!pickedValue || String(pickedValue.attributeFID) !== String(attributeFID)) {
+            return res.showError(400, "That value does not belong to the selected attribute.")
         }
         const newVariantAttributeValue = new VariantAttributeValue({
             productVariantFID,
@@ -77,7 +81,7 @@ export const allVariantAttributeValues = async (req, res) => {
                 .populate("attributeValueFID")
         const ProductVariants = await ProductVariant.find({ isDeleted: false }).populate("productFID")
         const Attributes = await Attribute.find({ isDeleted: false })
-        const AttributeValues = await AttributeValue.find({ isDeleted: false })
+        const AttributeValues = await AttributeValue.find({ isDeleted: false }).populate("attributeFID")
         res.render("VariantAttributeValue/VariantAttributeValueIndex.ejs", { data: allVariantAttributeValues, ProductVariants, Attributes, AttributeValues })
         // res.status(200).json({
         //     success: true,
@@ -137,6 +141,10 @@ export const editVariantAttributeValue = async (req, res) => {
 
 export const updateVariantAttributeValue = async (req, res) => {
     try {
+        const pickedValue = await AttributeValue.findById(req.body.attributeValueFID)
+        if (!pickedValue || String(pickedValue.attributeFID) !== String(req.body.attributeFID)) {
+            return res.showError(400, "That value does not belong to the selected attribute.")
+        }
         const duplicate = await VariantAttributeValue.findOne({
             _id: { $ne: req.params.id },
             productVariantFID: req.body.productVariantFID,
@@ -144,7 +152,7 @@ export const updateVariantAttributeValue = async (req, res) => {
             isDeleted: false
         })
         if (duplicate) {
-            return res.showError(400, 
+            return res.showError(400,
                 "This variant already has a value for that attribute. Edit the existing row instead."
             )
         }

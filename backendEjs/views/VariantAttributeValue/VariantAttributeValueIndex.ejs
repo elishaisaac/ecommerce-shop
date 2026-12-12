@@ -148,7 +148,7 @@
                                                             </option>
                                                             <% AttributeValues.forEach((attributeValue)=> {%>
                                                                 <option value="<%= attributeValue._id%>">
-                                                                    <%= attributeValue.attributeValue %>
+                                                                    <%= attributeValue.attributeFID?.attributeName %>: <%= attributeValue.attributeValue %>
                                                                 </option>
                                                                 <%})%>
                                                         </select>
@@ -295,7 +295,7 @@
                                     <option selected>Select Attribute Value</option>
                                     <% AttributeValues.forEach((attributeValueFID)=> {%>
                                         <option value="<%= attributeValueFID._id%>">
-                                            <%= attributeValueFID.attributeValue %>
+                                            <%= attributeValue.attributeFID?.attributeName %>: <%= attributeValue.attributeValue %>
                                         </option>
                                         <%})%>
                                 </select>
