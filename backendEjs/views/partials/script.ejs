@@ -1,117 +1,44 @@
-<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
-    crossorigin="anonymous"></script>
-<!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-    crossorigin="anonymous"></script>
-<!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
-<!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
-<script src="/js/adminlte.js"></script>
-<!--end::Required Plugin(AdminLTE)-->
-<!--begin::OverlayScrollbars Configure-->
-<script>
-    const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
-    const Default = {
-        scrollbarTheme: 'os-theme-light',
-        scrollbarAutoHide: 'leave',
-        scrollbarClickScroll: true,
-    };
-    document.addEventListener('DOMContentLoaded', function () {
-        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
-
-        // Disable OverlayScrollbars on mobile devices to prevent touch interference
-        const isMobile = window.innerWidth <= 992;
-
-        if (
-            sidebarWrapper &&
-            OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined &&
-            !isMobile
-        ) {
-            OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
-                scrollbars: {
-                    theme: Default.scrollbarTheme,
-                    autoHide: Default.scrollbarAutoHide,
-                    clickScroll: Default.scrollbarClickScroll,
-                },
-            });
-        }
-    });
-</script>
-<!--end::OverlayScrollbars Configure-->
-<!--begin::Charts follow the colour mode-->
-<script>
-    // ApexCharts draws light-theme tooltips and axis text unless told otherwise,
-    // which is unreadable in dark mode (#6105). Give it the page's colour mode as
-    // a global default before any chart is created — this runs before the chart
-    // pages' own scripts — and keep every chart that has a `chart.id` in step
-    // when the mode changes (ColorMode, the OS in auto mode, or your own code).
-    (() => {
-        'use strict';
-        const mode = () =>
-            document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
-        // `Apex` is ApexCharts' global-options object; it must exist before the library loads.
-        // theme.mode also sets a dark chart background — keep the card's instead.
-        // eslint-disable-next-line unicorn/no-global-object-property-assignment
-        globalThis.Apex ||= {};
-        const apex = globalThis.Apex;
-        apex.theme = { mode: mode() };
-        apex.chart = Object.assign(apex.chart || {}, { background: 'transparent' });
-        new MutationObserver(() => {
-            const next = mode();
-            apex.theme = { mode: next };
-            const instances = apex._chartInstances || [];
-            for (const { chart } of instances) {
-                chart.updateOptions({ theme: { mode: next } }, false, false);
-            }
-        }).observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['data-bs-theme'],
-        });
-    })();
-</script>
-<!--end::Charts follow the colour mode-->
-
-<!--begin::Color Mode Toggle-->
-<!-- The light/dark/auto switcher ships in adminlte.js as the ColorMode
-     module (since 4.1) — no page script needed. Only the no-flash snippet
-     in <head> stays inline, because it must run before first paint. -->
-<!--end::Color Mode Toggle-->
-
-
-</script>
 <script>
     (function () {
-        const refresh = (form) => {
-            if (!form) return
-            const actual = form.elements["productActualPrice"]
-            const discount = form.elements["productDiscountPercent"]
-            const preview = Array.from(form.elements).find(
-                (el) => el.hasAttribute("data-sale-preview")
-            )
-            if (!actual || !discount || !preview) return
+        const normalize = (text) => text.toLowerCase().replace(/\s+/g, " ").trim()
 
-            const a = Number(actual.value)
-            const d = Number(discount.value || 0)
-            preview.value =
-                a > 0 && d >= 0 && d <= 100
-                    ? "Rs. " + Math.round((a * (100 - d)) / 100).toLocaleString()
-                    : ""
+        const init = () => {
+            const search = document.getElementById("user-search")
+            const table = document.querySelector("table.table")
+            if (!search || !table || !table.tBodies[0]) return
+
+            const body = table.tBodies[0]
+            let emptyRow = null
+
+            const apply = () => {
+                const query = normalize(search.value)
+                let visible = 0
+
+                Array.from(body.rows).forEach((row) => {
+                    if (row.dataset.searchEmpty) return
+                    const match = normalize(row.textContent).includes(query)
+                    row.style.display = match ? "" : "none"
+                    if (match) visible++
+                })
+
+                if (!emptyRow) {
+                    emptyRow = document.createElement("tr")
+                    emptyRow.dataset.searchEmpty = "1"
+                    emptyRow.innerHTML =
+                        '<td colspan="99" class="text-center text-secondary py-4">No matching results</td>'
+                    body.appendChild(emptyRow)
+                }
+                emptyRow.style.display = visible === 0 && query ? "" : "none"
+            }
+
+            search.addEventListener("input", apply)
+            search.addEventListener("search", apply)
         }
 
-        document.addEventListener("input", (e) => {
-            if (e.target.form) refresh(e.target.form)
-        })
-
-        document.addEventListener("shown.bs.modal", (e) => {
-            const preview = e.target.querySelector("[data-sale-preview]")
-            if (preview) refresh(preview.form)
-        })
-
-        document.addEventListener("DOMContentLoaded", () => {
-            document.querySelectorAll("[data-sale-preview]").forEach((preview) => {
-                refresh(preview.form)
-            })
-        })
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init)
+        } else {
+            init()
+        }
     })()
 </script>
-<!--end::Script-->
