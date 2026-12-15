@@ -1,14 +1,18 @@
 import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema({
-    productName : {
-        type : String
+    productName: {
+        type: String
     },
-    productDesc : {
-        type : String
+    productDesc: {
+        type: String
     },
-    productImage : {
-        type : String
+    productImage: {
+        type: String
+    },
+    isFeatured: {
+        type: Boolean,
+        default: false
     },
     categoryFID: {
         type: mongoose.Schema.Types.ObjectId,
@@ -21,11 +25,11 @@ const productSchema = new mongoose.Schema({
     branchID: {
         type: Number
     },
-    createdBy : {
+    createdBy: {
         type: String
     },
-    updatedBy : {
-        type : String
+    updatedBy: {
+        type: String
     },
     deletedBy: {
         type: String
@@ -37,11 +41,11 @@ const productSchema = new mongoose.Schema({
         type: Boolean,
         default: true
     },
-    isDeleted : {
-        type : Boolean,
-        default : false
+    isDeleted: {
+        type: Boolean,
+        default: false
     }
-},{
+}, {
     timestamps: true
 })
 

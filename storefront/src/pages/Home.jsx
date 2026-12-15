@@ -42,14 +42,19 @@ const features = [
 ]
 function Home() {
     const { products, loading, error } = useProducts()
-    usePageTitle()  
+    usePageTitle()
     if (loading) return <p className="text-center" style={{ padding: "160px 0" }}>Loading...</p>
     if (error) return <p className="text-center" style={{ padding: "160px 0" }}>{error}</p>
 
     const newest = [...products].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    const withPhotos = newest.filter(p => p.productImage?.startsWith("/uploads"))
-    const heroProducts = (withPhotos.length ? withPhotos : newest).slice(0, 4)
-    const arrivals = newest.slice(0, 4)
+    const featured = newest.filter(p => p.isFeatured)
+    const pool = featured.length > 0 ? featured : newest
+
+    const withPhotos = pool.filter(p => p.productImage?.startsWith("http"))
+    const heroProducts = (withPhotos.length ? withPhotos : pool).slice(0, 4)
+
+    const showcase = pool.slice(0, 8)
+    const showcaseTitle = featured.length > 0 ? "Featured products" : "New arrivals"
 
     const categoryMap = {}
     products.forEach(p => {
@@ -98,11 +103,11 @@ function Home() {
             <section className="hm-section alt">
                 <div className="container">
                     <div className="hm-title-row">
-                        <h2 className="hm-title">New arrivals</h2>
+                        <h2 className="hm-title">{showcaseTitle}</h2>
                         <Link to="/products">View all products →</Link>
                     </div>
                     <div className="pc-grid">
-                        {arrivals.map(p => (
+                        {showcase.map(p => (
                             <ProductCard key={p._id} product={p} />
                         ))}
                     </div>

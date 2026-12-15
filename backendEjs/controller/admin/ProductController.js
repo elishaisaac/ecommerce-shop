@@ -21,6 +21,7 @@ export const addProduct = async (req, res) => {
         const productImage = req.file ? req.file.url : ""
 
         const newProduct = new Product({
+            isFeatured: req.body.isFeatured === "on",
             productName,
             productDesc,
             productImage,
@@ -94,6 +95,7 @@ export const editProduct = async (req, res) => {
 export const updateProduct = async (req, res) => {
     try {
         const updateData = {
+            isFeatured: req.body.isFeatured === "on",
             productName: req.body.productName,
             productDesc: req.body.productDesc,
             categoryFID: req.body.categoryFID,
